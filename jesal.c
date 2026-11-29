@@ -3,6 +3,7 @@ enum layers {
     NAV,
     SYMBOLS,
     NUMPAD,
+    GAME,
 };
 
 enum custom_keycodes {
@@ -71,10 +72,12 @@ static uint16_t os_shortcut(uint16_t keycode) {
     return KC_NO;
 }
 
-// Movement: left = R, right = S, up = D, down = T
+// Movement: left = R, right = S, up = D, down = T on BASE; WASD on GAME.
 socd_cleaner_t socd_opposing_pairs[] = {
     {{KC_R, KC_S}, SOCD_CLEANER_LAST},
     {{KC_D, KC_T}, SOCD_CLEANER_LAST},
+    {{KC_A, KC_D}, SOCD_CLEANER_LAST},
+    {{KC_W, KC_S}, SOCD_CLEANER_LAST},
 };
 
 // Palette and brightness shared by the layer colors and the leader lighting
@@ -96,6 +99,9 @@ static void lighting_apply_color(uint8_t layer) {
             break;
         case NUMPAD:
             rgb_matrix_sethsv_noeeprom(128, 255, light_val); // Cyan
+            break;
+        case GAME:
+            rgb_matrix_sethsv_noeeprom(0, 255, light_val); // Red
             break;
     }
 }
@@ -184,6 +190,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
             break;
         case NAV:
         case NUMPAD:
+        case GAME:
             rgb_matrix_mode_noeeprom(RGB_MATRIX_SOLID_COLOR);
             break;
         case SYMBOLS:

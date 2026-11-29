@@ -72,6 +72,7 @@ Tap the left thumb key (tap = leader, hold = GUI), then the keys below. Sequence
 | `L R` | `RGBRAND` | Random lighting palette |
 | `L L` | `RGBDEF` | Reset lighting to the default |
 | `T S` | `SOCDTOG` | Toggle SOCD cleaning |
+| `T G` | `TG(GAME)` | Toggle the game layer |
 | `T N` | `NK_TOGG` | Toggle NKRO |
 | `T A` | `AC_TOGG` | Toggle autocorrect |
 | `T D` | `DB_TOGG` | Toggle QMK debug output |
