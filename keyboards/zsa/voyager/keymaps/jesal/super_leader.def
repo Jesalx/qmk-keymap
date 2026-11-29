@@ -11,6 +11,7 @@ SEQ_KEY(rgb_default, (KC_L, KC_L), RGBDEF) // Reset lighting to the default
 
 SEQ_KEY(socd_toggle, (KC_T, KC_S), SOCDTOG) // Toggle SOCD cleaning
 SEQ_KEY(nkro_toggle, (KC_T, KC_N), NK_TOGG) // Toggle NKRO
+SEQ_KEY(autocorrect_toggle, (KC_T, KC_A), AC_TOGG) // Toggle autocorrect
 SEQ_KEY(debug_toggle, (KC_T, KC_D), DB_TOGG) // Toggle QMK debug output
 
 SEQ_KEY(f1, (KC_F, KC_1), KC_F1) // F1

@@ -168,6 +168,9 @@ void keyboard_post_init_user(void) {
     // NKRO on at every power-up, regardless of what a past T N toggle saved to
     // EEPROM. Not written back, so toggling it off lasts only for the session.
     keymap_config.nkro = true;
+    // Autocorrect off at every power-up, regardless of what a past T A toggle
+    // saved to EEPROM. Set directly (not via autocorrect_disable) to skip the write.
+    keymap_config.autocorrect_enable = false;
     layer_state_set_user(layer_state);
     rgb_matrix_set_speed_noeeprom(128);
     rgb_matrix_enable_noeeprom();

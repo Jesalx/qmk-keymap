@@ -73,6 +73,7 @@ Tap the left thumb key (tap = leader, hold = GUI), then the keys below. Sequence
 | `L L` | `RGBDEF` | Reset lighting to the default |
 | `T S` | `SOCDTOG` | Toggle SOCD cleaning |
 | `T N` | `NK_TOGG` | Toggle NKRO |
+| `T A` | `AC_TOGG` | Toggle autocorrect |
 | `T D` | `DB_TOGG` | Toggle QMK debug output |
 | `F 1` | `KC_F1` | F1 |
 | `F 2` | `KC_F2` | F2 |
