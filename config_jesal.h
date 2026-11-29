@@ -18,6 +18,11 @@
 
 #define RGB_MATRIX_DEFAULT_SPD 127
 
+// Lumino brightness: not saved to EEPROM (like the other lighting settings),
+// and the lighting turns white when entering the bootloader.
+#define LUMINO_NO_EEPROM
+#define LUMINO_BOOT_COLOR RGB_WHITE
+
 // PaletteFx effects/palettes
 #define PALETTEFX_SPARKLE_ENABLE
 #define PALETTEFX_VORTEX_ENABLE

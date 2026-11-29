@@ -65,10 +65,8 @@ Tap the left thumb key (tap = leader, hold = GUI), then the keys below. Sequence
 <!-- leader:start -->
 | Keys | Output | Description |
 | --- | --- | --- |
-| `L T` | `RM_TOGG` | Toggle RGB lighting |
+| `L T` | `LUMINO` | Cycle lighting brightness (off, low, high) |
 | `L G` | `RGB_M_G` | Gradient lighting effect |
-| `L U` | `RGBVALU` | Increase lighting brightness |
-| `L D` | `RGBVALD` | Decrease lighting brightness |
 | `L R` | `RGBRAND` | Random lighting palette |
 | `L L` | `RGBDEF` | Reset lighting to the default |
 | `T S` | `SOCDTOG` | Toggle SOCD cleaning |

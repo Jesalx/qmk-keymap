@@ -7,9 +7,7 @@ enum layers {
 };
 
 enum custom_keycodes {
-    RGBVALU = SAFE_RANGE,
-    RGBVALD,
-    RGBRAND,
+    RGBRAND = SAFE_RANGE,
     RGBDEF,
     XOS_UNDO,
     XOS_REDO,
@@ -80,28 +78,26 @@ socd_cleaner_t socd_opposing_pairs[] = {
     {{KC_W, KC_S}, SOCD_CLEANER_LAST},
 };
 
-// Palette and brightness shared by the layer colors and the leader lighting
-// sequences. Not saved to EEPROM, so they reset at power-up.
-#define LIGHT_VAL_STEP 32
+// Palette shared by the layer colors and the leader lighting sequences. Not
+// saved to EEPROM, so it resets at power-up. Brightness belongs to Lumino.
 static uint8_t light_palette = PALETTEFX_AFTERBURN;
-static uint8_t light_val     = 255;
 
-// Sets the color for `layer` without touching the effect, so a leader tweak
-// doesn't undo an effect picked since the layer was entered.
+// Sets the color for `layer` without touching the effect or Lumino's
+// brightness, so a leader tweak doesn't undo an effect picked since the layer
+// was entered. NAV keeps the previous color; its LEDs are blacked out in
+// rgb_matrix_indicators_user.
 static void lighting_apply_color(uint8_t layer) {
+    const uint8_t val = rgb_matrix_get_val();
     switch (layer) {
         case BASE:
         case SYMBOLS:
-            rgb_matrix_sethsv_noeeprom(RGB_MATRIX_HUE_STEP * light_palette, 255, light_val);
-            break;
-        case NAV:
-            rgb_matrix_sethsv_noeeprom(0, 0, 0);
+            rgb_matrix_sethsv_noeeprom(RGB_MATRIX_HUE_STEP * light_palette, 255, val);
             break;
         case NUMPAD:
-            rgb_matrix_sethsv_noeeprom(128, 255, light_val); // Cyan
+            rgb_matrix_sethsv_noeeprom(128, 255, val); // Cyan
             break;
         case GAME:
-            rgb_matrix_sethsv_noeeprom(0, 255, light_val); // Red
+            rgb_matrix_sethsv_noeeprom(0, 255, val); // Red
             break;
     }
 }
@@ -144,21 +140,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 tap_code(KC_ESC);
             }
             return false;
-        case RGBVALU:
-        case RGBVALD:
         case RGBRAND:
         case RGBDEF:
             if (record->event.pressed) {
-                if (keycode == RGBVALU) {
-                    light_val = light_val > 255 - LIGHT_VAL_STEP ? 255 : light_val + LIGHT_VAL_STEP;
-                } else if (keycode == RGBVALD) {
-                    light_val = light_val < LIGHT_VAL_STEP ? 0 : light_val - LIGHT_VAL_STEP;
-                } else if (keycode == RGBRAND) {
+                if (keycode == RGBRAND) {
                     // PALETTEFX_USER_0 follows the built-in palettes, so it is their count.
                     light_palette = (light_palette + 1 + timer_read() % (PALETTEFX_USER_0 - 1)) % PALETTEFX_USER_0;
+                    if (lumino_get_value() == 0) {
+                        lumino_cycle_3_state(); // A new palette is invisible when off.
+                    }
                 } else {
                     light_palette = PALETTEFX_AFTERBURN;
-                    light_val     = 255;
                     rgb_matrix_enable_noeeprom();
                     layer_state_set_user(layer_state); // Restores each layer's effect too.
                     return false;
@@ -209,6 +201,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 bool rgb_matrix_indicators_user(void) {
     switch (get_highest_layer(layer_state | default_layer_state)) {
         case NAV:
+            rgb_matrix_set_color_all(0, 0, 0);
             for (uint8_t i = NAV_ARROWS_LED_FIRST; i <= NAV_ARROWS_LED_LAST; i++) {
                 rgb_matrix_set_color(i, 129, 216, 208);
             }
