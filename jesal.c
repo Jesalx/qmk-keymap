@@ -102,6 +102,23 @@ static void lighting_apply_color(uint8_t layer) {
     }
 }
 
+// Picks a different palette than the current one.
+static void lighting_random_palette(void) {
+    // PALETTEFX_USER_0 follows the built-in palettes, so it is their count.
+    light_palette = (light_palette + 1 + timer_read() % (PALETTEFX_USER_0 - 1)) % PALETTEFX_USER_0;
+    if (lumino_get_value() == 0) {
+        lumino_cycle_3_state(); // A new palette is invisible when off.
+    }
+    lighting_apply_color(get_highest_layer(layer_state | default_layer_state));
+}
+
+// Back to the default palette and each layer's own effect.
+static void lighting_reset(void) {
+    light_palette = PALETTEFX_AFTERBURN;
+    rgb_matrix_enable_noeeprom();
+    layer_state_set_user(layer_state);
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     uint16_t shortcut = os_shortcut(keycode);
     if (shortcut != KC_NO) {
@@ -141,21 +158,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
             return false;
         case RGBRAND:
+            if (record->event.pressed) {
+                lighting_random_palette();
+            }
+            return false;
         case RGBDEF:
             if (record->event.pressed) {
-                if (keycode == RGBRAND) {
-                    // PALETTEFX_USER_0 follows the built-in palettes, so it is their count.
-                    light_palette = (light_palette + 1 + timer_read() % (PALETTEFX_USER_0 - 1)) % PALETTEFX_USER_0;
-                    if (lumino_get_value() == 0) {
-                        lumino_cycle_3_state(); // A new palette is invisible when off.
-                    }
-                } else {
-                    light_palette = PALETTEFX_AFTERBURN;
-                    rgb_matrix_enable_noeeprom();
-                    layer_state_set_user(layer_state); // Restores each layer's effect too.
-                    return false;
-                }
-                lighting_apply_color(get_highest_layer(layer_state | default_layer_state));
+                lighting_reset();
             }
             return false;
     }
@@ -199,13 +208,11 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 #define NAV_ARROWS_LED_LAST 41
 
 bool rgb_matrix_indicators_user(void) {
-    switch (get_highest_layer(layer_state | default_layer_state)) {
-        case NAV:
-            rgb_matrix_set_color_all(0, 0, 0);
-            for (uint8_t i = NAV_ARROWS_LED_FIRST; i <= NAV_ARROWS_LED_LAST; i++) {
-                rgb_matrix_set_color(i, 129, 216, 208);
-            }
-            break;
+    if (get_highest_layer(layer_state | default_layer_state) == NAV) {
+        rgb_matrix_set_color_all(0, 0, 0);
+        for (uint8_t i = NAV_ARROWS_LED_FIRST; i <= NAV_ARROWS_LED_LAST; i++) {
+            rgb_matrix_set_color(i, 129, 216, 208);
+        }
     }
     return false;
 }
