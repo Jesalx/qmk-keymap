@@ -3,7 +3,6 @@
 // Every sequence needs a trailing `// description`: tools/leader_table.sh
 // turns them into the table at the bottom of the README.
 SEQ_KEY(rgb_toggle, (KC_L, KC_T), LUMINO) // Cycle lighting brightness (off, low, high)
-SEQ_KEY(rgb_gradient, (KC_L, KC_G), RGB_M_G) // Gradient lighting effect
 SEQ_KEY(rgb_random, (KC_L, KC_R), RGBRAND) // Random lighting palette
 SEQ_KEY(rgb_default, (KC_L, KC_L), RGBDEF) // Reset lighting to the default
 
