@@ -151,8 +151,9 @@ jobs:
 
   release:
     name: release
-    needs: [build, generated]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, flake, actionlint, generated]
+    # Dispatch included: update.yaml releases its firmware bumps that way.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -162,14 +163,21 @@ jobs:
         with:
           fetch-depth: 0
       # Only firmware inputs warrant a release; README, SVG, tooling and CI
-      # changes do not alter the binary.
+      # changes do not alter the binary. Comparing against the last release
+      # (not the last push) also picks up anything an earlier run failed to ship.
+      # Of flake.lock only the qmk_firmware pin counts.
       - name: Detect firmware changes
         id: changes
         env:
-          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- qmk.json keyboards modules '*.c' '*.h')
-          if [ -n "$files" ]; then
+          last=$(gh release view --json tagName --jq .tagName)
+          files=$(git diff --name-only "$last" "$GITHUB_SHA" -- qmk.json keyboards modules '*.c' '*.h')
+          old_lock=$(git show "$last:flake.lock")
+          new_lock=$(git show "$GITHUB_SHA:flake.lock")
+          old_ref=$(jq -er '.nodes.qmk_firmware.locked.rev' <<< "$old_lock")
+          new_ref=$(jq -er '.nodes.qmk_firmware.locked.rev' <<< "$new_lock")
+          if [ -n "$files" ] || [ "$old_ref" != "$new_ref" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"

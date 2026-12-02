@@ -50,9 +50,9 @@ Tools are provided by the Nix flake (`qmk`, `go-task`, `keymap-drawer`, `clang-f
 
 Every push and pull request builds the firmware and checks that the lints pass, the flake evaluates, and the generated files are up to date. The build uses the `qmk_firmware` commit pinned in `flake.lock`.
 
-A push to `main` that changes the firmware inputs (`qmk.json`, `keyboards/`, `modules/`, `*.c` or `*.h`) and passes CI publishes a GitHub release tagged `vYYYY.MM.DD-<sha>` with the firmware `.bin` attached.
+A CI run on `main` that passes publishes a GitHub release tagged `vYYYY.MM.DD-<sha>` with the firmware `.bin` attached, if the firmware inputs (`qmk.json`, `keyboards/`, `modules/`, `*.c`, `*.h` or the `qmk_firmware` pin) changed since the last release.
 
-A weekly workflow (`update.yaml`) runs `nix flake update`, builds the result on a branch, and merges it into `main` only if that build passes.
+A weekly workflow (`update.yaml`) runs `nix flake update`, builds the result on a branch, merges it into `main` only if that build passes, and then starts a run on `main` so a new `qmk_firmware` pin is released.
 
 ## Layout
 

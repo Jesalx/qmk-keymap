@@ -69,6 +69,10 @@ jobs:
       # instead of overwriting if main moved in the meantime.
       - name: Merge into main
         if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git push origin auto/update:main
           git push origin --delete auto/update
+          # The push above triggers nothing, so start the run that releases.
+          gh workflow run build.yaml --ref main
