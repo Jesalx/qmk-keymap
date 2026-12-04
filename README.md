@@ -72,7 +72,6 @@ Tap the left thumb key (tap = leader, hold = GUI), then the keys below. Sequence
 | `T G` | `TG(GAME)` | Toggle the game layer |
 | `T N` | `NK_TOGG` | Toggle NKRO |
 | `T A` | `AC_TOGG` | Toggle autocorrect |
-| `T D` | `DB_TOGG` | Toggle QMK debug output |
 | `F 1` | `KC_F1` | F1 |
 | `F 2` | `KC_F2` | F2 |
 | `F 3` | `KC_F3` | F3 |
