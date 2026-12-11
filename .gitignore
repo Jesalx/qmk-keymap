@@ -1,3 +1,5 @@
 *.bin
 *.hex
 .direnv/
+.zsa-qmk_firmware/
+.zsa-qmk_firmware.tmp/

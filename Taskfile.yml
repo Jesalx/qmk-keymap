@@ -3,6 +3,9 @@ version: "3"
 vars:
   KEYBOARD: zsa/voyager
   KEYMAP: jesal
+  KEYBOARD_WIRELESS: zsa/wireless_voyager
+  # Gitignored clone of ZSA's fork, which holds the wireless board's QMK target.
+  ZSA_QMK: .zsa-qmk_firmware
   KEYMAP_C: keyboards/zsa/voyager/keymaps/jesal/keymap.c
   C_SOURCES: jesal.c config_jesal.h {{.KEYMAP_C}} keyboards/zsa/voyager/keymaps/jesal/config.h
   KEYMAP_JSON: zsa_voyager_jesal.json
@@ -62,6 +65,22 @@ tasks:
     desc: Compile and flash the keymap (put the keyboard in bootloader mode when prompted)
     cmds:
       - qmk flash -kb {{.KEYBOARD}} -km {{.KEYMAP}}
+
+  flash-wireless:
+    desc: Flash the Wireless Voyager, cloning ZSA's QMK fork into the gitignored {{.ZSA_QMK}} on first use
+    vars:
+      OLD_QMK_HOME:
+        sh: qmk config -ro user.qmk_home | cut -d= -f2
+    cmds:
+      # Clone to a temp name then rename, so an interrupted clone is not mistaken for a complete one.
+      - |
+        test -d {{.ZSA_QMK}} || {
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/zsa/qmk_firmware {{.ZSA_QMK}}.tmp &&
+          mv {{.ZSA_QMK}}.tmp {{.ZSA_QMK}}
+        }
+      - defer: qmk config user.qmk_home={{.OLD_QMK_HOME}}
+      - qmk config user.qmk_home={{.ROOT_DIR}}/{{.ZSA_QMK}}
+      - qmk flash -kb {{.KEYBOARD_WIRELESS}} -km {{.KEYMAP}}
 
   default:
     desc: Regenerate all generated files
